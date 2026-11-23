@@ -1,0 +1,13 @@
+/*
+tests/
+  graphql/
+    helpers.ts
+    01-query-get-user.spec.ts
+    02-query-get-posts-pagination.spec.ts
+    03-query-get-user-nested-posts.spec.ts
+    04-mutation-create-post.spec.ts
+    05-mutation-update-post.spec.ts
+    06-negative-invalid-field.spec.ts
+    07-negative-syntax-error.spec.ts
+    08-negative-missing-required-variable.spec.ts
+*/
