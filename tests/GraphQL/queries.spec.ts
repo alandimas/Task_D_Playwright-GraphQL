@@ -1,5 +1,16 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, APIResponse } from '@playwright/test';
 import { gqlRequest, expectGraphQLSuccess } from '../../utils/graphql';
+
+/**
+ * Menampilkan HTTP Status dan Response JSON
+ */
+async function logGraphQLResponse(response: APIResponse, body: any) {
+  console.log('\n========== GraphQL API Response ==========');
+  console.log(`HTTP Status: ${response.status()}`);
+  console.log('Response JSON:');
+  console.log(JSON.stringify(body, null, 2));
+  console.log('========================================\n');
+}
 
 /**
  * Positive tests untuk GraphQL query.
@@ -7,6 +18,7 @@ import { gqlRequest, expectGraphQLSuccess } from '../../utils/graphql';
  * Endpoint GraphQLZero tidak memakai autentikasi, jadi test authorization tidak diperlukan.
  */
 test.describe('GraphQL queries', () => {
+
   test('Query 1: user by id (variables)', async ({ request }) => {
     const query = `
       query GetUser($id: ID!) {
@@ -20,6 +32,10 @@ test.describe('GraphQL queries', () => {
     `;
 
     const response = await gqlRequest(request, query, { id: '1' });
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const data = await expectGraphQLSuccess(response);
 
     expect(data.user.id).toBe('1');
@@ -44,6 +60,10 @@ test.describe('GraphQL queries', () => {
     `;
 
     const response = await gqlRequest(request, query, { id: '1' });
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const data = await expectGraphQLSuccess(response);
 
     expect(data.user.id).toBe('1');
@@ -66,11 +86,17 @@ test.describe('GraphQL queries', () => {
         }
       }
     `;
+
     const limit = 5;
 
     const response = await gqlRequest(request, query, {
       options: { paginate: { page: 1, limit } },
     });
+
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const data = await expectGraphQLSuccess(response);
 
     expect(data.posts.data).toHaveLength(limit);
@@ -95,6 +121,10 @@ test.describe('GraphQL queries', () => {
     `;
 
     const response = await gqlRequest(request, query, { id: '1' });
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const data = await expectGraphQLSuccess(response);
 
     expect(data.post.id).toBe('1');
@@ -114,14 +144,21 @@ test.describe('GraphQL queries', () => {
         }
       }
     `;
+
     const limit = 3;
 
     const response = await gqlRequest(request, query, {
       options: { paginate: { page: 1, limit } },
     });
+
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const data = await expectGraphQLSuccess(response);
 
     expect(data.todos.data).toHaveLength(limit);
+
     for (const todo of data.todos.data) {
       expect(typeof todo.completed).toBe('boolean');
     }
@@ -138,14 +175,21 @@ test.describe('GraphQL queries', () => {
         }
       }
     `;
+
     const limit = 2;
 
     const response = await gqlRequest(request, query, {
       options: { paginate: { page: 1, limit } },
     });
+
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const data = await expectGraphQLSuccess(response);
 
     expect(data.users.data).toHaveLength(limit);
     expect(data.users.data[0]).toHaveProperty('username');
   });
+
 });

@@ -2,6 +2,17 @@ import { test, expect } from '@playwright/test';
 import { gqlRequest, expectGraphQLSuccess } from '../../utils/graphql';
 
 /**
+ * Menampilkan HTTP Status dan Response JSON
+ */
+async function logGraphQLResponse(response: any, body: any) {
+  console.log('\n========== GraphQL API Response ==========');
+  console.log(`HTTP Status: ${response.status()}`);
+  console.log('Response JSON:');
+  console.log(JSON.stringify(body, null, 2));
+  console.log('========================================\n');
+}
+
+/**
  * Positive tests untuk GraphQL mutation.
  * GraphQLZero adalah API "palsu": mutation mengembalikan hasil yang masuk akal,
  * tetapi data di server tidak benar-benar berubah. Jadi yang divalidasi adalah
@@ -18,9 +29,17 @@ test.describe('GraphQL mutations', () => {
         }
       }
     `;
-    const input = { title: 'Post dari Playwright', body: 'Isi post untuk automation test' };
+
+    const input = {
+      title: 'Post dari Playwright',
+      body: 'Isi post untuk automation test',
+    };
 
     const response = await gqlRequest(request, mutation, { input });
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const data = await expectGraphQLSuccess(response);
 
     expect(data.createPost.id).toBeTruthy();
@@ -38,9 +57,21 @@ test.describe('GraphQL mutations', () => {
         }
       }
     `;
-    const input = { title: 'Judul sudah diupdate', body: 'Isi sudah diupdate' };
 
-    const response = await gqlRequest(request, mutation, { id: '1', input });
+    const input = {
+      title: 'Judul sudah diupdate',
+      body: 'Isi sudah diupdate',
+    };
+
+    const response = await gqlRequest(request, mutation, {
+      id: '1',
+      input,
+    });
+
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const data = await expectGraphQLSuccess(response);
 
     expect(data.updatePost.id).toBe('1');
@@ -56,6 +87,10 @@ test.describe('GraphQL mutations', () => {
     `;
 
     const response = await gqlRequest(request, mutation, { id: '1' });
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const data = await expectGraphQLSuccess(response);
 
     expect(data.deletePost).toBe(true);

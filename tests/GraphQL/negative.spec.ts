@@ -2,6 +2,17 @@ import { test, expect } from '@playwright/test';
 import { gqlRequest, expectGraphQLError } from '../../utils/graphql';
 
 /**
+ * Menampilkan HTTP Status dan Response JSON
+ */
+async function logGraphQLResponse(response: any, body: any) {
+  console.log('\n========== GraphQL API Response ==========');
+  console.log(`HTTP Status: ${response.status()}`);
+  console.log('Response JSON:');
+  console.log(JSON.stringify(body, null, 2));
+  console.log('========================================\n');
+}
+
+/**
  * Negative tests: request yang salah harus menghasilkan `errors` yang jelas,
  * bukan 404/500 dan bukan `data` palsu.
  * Pesan error mengikuti graphql-js, jadi dicek dengan regex longgar.
@@ -12,6 +23,10 @@ test.describe('GraphQL negative tests', () => {
     const query = `query { user(id: 1 { name } }`;
 
     const response = await gqlRequest(request, query);
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const errors = await expectGraphQLError(response);
 
     expect(errors[0].message).toMatch(/syntax/i);
@@ -27,6 +42,10 @@ test.describe('GraphQL negative tests', () => {
     `;
 
     const response = await gqlRequest(request, query, { id: '1' });
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const errors = await expectGraphQLError(response);
 
     expect(errors[0].message).toMatch(/fieldYangTidakAda/);
@@ -43,6 +62,10 @@ test.describe('GraphQL negative tests', () => {
 
     // variables sengaja tidak dikirim
     const response = await gqlRequest(request, query);
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const errors = await expectGraphQLError(response);
 
     expect(errors[0].message).toMatch(/\$id/);
@@ -57,7 +80,14 @@ test.describe('GraphQL negative tests', () => {
       }
     `;
 
-    const response = await gqlRequest(request, query, { id: { bukan: 'id' } });
+    const response = await gqlRequest(request, query, {
+      id: { bukan: 'id' },
+    });
+
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const errors = await expectGraphQLError(response);
 
     expect(errors[0].message).toMatch(/\$id/);
@@ -74,6 +104,10 @@ test.describe('GraphQL negative tests', () => {
 
     // $input sengaja tidak dikirim
     const response = await gqlRequest(request, mutation, { id: '1' });
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const errors = await expectGraphQLError(response);
 
     expect(errors[0].message).toMatch(/\$input/);
@@ -89,8 +123,16 @@ test.describe('GraphQL negative tests', () => {
     `;
 
     const response = await gqlRequest(request, mutation, {
-      input: { title: 'x', fieldAsing: 'tidak ada di schema' },
+      input: {
+        title: 'x',
+        fieldAsing: 'tidak ada di schema',
+      },
     });
+
+    const body = await response.json();
+
+    await logGraphQLResponse(response, body);
+
     const errors = await expectGraphQLError(response);
 
     expect(errors[0].message).toMatch(/fieldAsing/);
