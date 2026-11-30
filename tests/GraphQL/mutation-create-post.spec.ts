@@ -33,6 +33,10 @@ test('Mutation: createPost dengan variables', async ({ request }) => {
   expect(response.status()).toBe(200);
 
   const body = await response.json();
+   // Menampilkan HTTP Status
+  console.log('HTTP Status:', response.status());
+  // Menampilkan Response Body
+  console.log('GraphQL Response:', JSON.stringify(body, null, 2));
   expect(body.errors).toBeUndefined();
   expect(body.data.createPost).toMatchObject({
     id: expect.any(String),
